@@ -1,9 +1,9 @@
+from __future__ import annotations
 """
 Finite difference schemes, given by their coefficients (c_{-1}, c_0, c_1).
 
 To add a 3-point scheme : write its function of s = lambda * a, then add it to SCHEMES.
 """
-from __future__ import annotations
 
 from typing import Callable, Dict, Optional, Tuple
 
@@ -71,9 +71,9 @@ def lax_wendroff (s : float) -> Coefficients :
 
 SCHEMES : Dict[str, SchemeFunction] = {
 
-    "Centré" : centered,
-    "Décentré à gauche" : upwind,
-    "Décentré à droite" : downwind,
+    "Centered" : centered,
+    "Upwind (left)" : upwind,
+    "Downwind (right)" : downwind,
     "Lax-Friedrichs" : lax_friedrichs,
     "Lax-Wendroff" : lax_wendroff,
 

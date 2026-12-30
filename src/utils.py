@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import os
 
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 from matplotlib.figure import Figure
 
-from src.params import FIGURES_ABS_DIR_PATH
+from src.params import FIGURE_DPI, FIGURE_FORMATS, FIGURES_ABS_DIR_PATH
 from src.problem import InitialCondition, u_exact
 
 
@@ -22,18 +22,25 @@ def save_figure (
         name : str,
 
         directory_path : Optional[str] = None,
+        formats : Optional[Sequence[str]] = None,
 
-    ) -> str :
+    ) -> List[str] :
     """
-    Save a figure as PDF and return its path.
+    Save a figure in each format (PDF and PNG by default) and return the file paths.
     """
     directory_path = FIGURES_ABS_DIR_PATH if directory_path is None else directory_path
-    file_path = os.path.join(directory_path, f"{name}.pdf")
+    formats = FIGURE_FORMATS if formats is None else formats
 
     os.makedirs(directory_path, exist_ok=True)
-    fig.savefig(file_path, bbox_inches="tight")
+    file_paths = []
 
-    return file_path
+    for extension in formats :
+
+        file_path = os.path.join(directory_path, f"{name}.{extension}")
+        fig.savefig(file_path, bbox_inches="tight", dpi=FIGURE_DPI)
+        file_paths.append(file_path)
+
+    return file_paths
 
 
 def plot_solutions (
@@ -72,8 +79,8 @@ def plot_solutions (
 
             label = labels[i]
 
-            ax.plot(fine_x, exact, color="0.55", label="exacte")
-            ax.plot(x, results[label], "o-", color="C0", ms=4, lw=1, label="numérique")
+            ax.plot(fine_x, exact, color="0.55", label="exact")
+            ax.plot(x, results[label], "o-", color="C0", ms=4, lw=1, label="numerical")
 
             ax.set_title(label)
             ax.set_xlabel("x")
@@ -84,7 +91,7 @@ def plot_solutions (
             ax.axis("off")
 
     axes[0, 0].legend()
-    fig.suptitle(f"Solutions au temps $t_M$ = {t:.2f}")
+    fig.suptitle(f"Solutions at time $t_M$ = {t:.2f}")
     fig.tight_layout()
 
     if name is not None :
@@ -113,7 +120,7 @@ def plot_errors (
     The figure is saved only when name is given.
     """
     markers = ["o", "s", "^", "D", "v"]
-    panels = [("Norme 2", errors_2), ("Norme infinie", errors_inf)]
+    panels = [("2-norm", errors_2), ("Infinity norm", errors_inf)]
 
     slope_1 = 2 * steps
     slope_2 = 4 * steps**2
@@ -128,8 +135,8 @@ def plot_errors (
             marker = markers[i % len(markers)]
             ax.loglog(steps, values, marker=marker, color=f"C{i}", label=label)
 
-        ax.loglog(steps, slope_1, "--", color="0.5", lw=1, label="pente 1")
-        ax.loglog(steps, slope_2, ":", color="0.5", lw=1.5, label="pente 2")
+        ax.loglog(steps, slope_1, "--", color="0.5", lw=1, label="slope 1")
+        ax.loglog(steps, slope_2, ":", color="0.5", lw=1.5, label="slope 2")
 
         ax.set_xticks(steps, tick_labels)
         ax.minorticks_off()
@@ -138,7 +145,7 @@ def plot_errors (
         ax.grid(alpha=0.3)
 
     axes[0].set_ylim(y_min, y_max)
-    axes[0].set_ylabel("erreur")
+    axes[0].set_ylabel("error")
     axes[1].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
     fig.tight_layout()
 

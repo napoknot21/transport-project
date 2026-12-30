@@ -22,7 +22,7 @@ def space_discretize (
 
     ) -> Tuple[float, float, np.ndarray, int] :
     """
-    Return dx, dt, the J grid points of [0, 1[ and the number of steps M.
+    Return dx, dt, the J grid points of [0, 1) and the number of steps M.
 
     The tolerance avoids losing a step to rounding when T / dt is an integer.
     """
